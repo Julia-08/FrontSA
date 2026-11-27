@@ -1,37 +1,29 @@
 
 <template>
   <div class="pagina-obras">
-   <header class="topo">
-  <div class="titulo-pagina">
-    <button class="btn-voltar" @click="$router.push('/dashboard')">
-      ← Voltar
-    </button>
+    <header class="topo">
+      <div class="titulo-pagina">
+        <button class="btn-voltar" @click="$router.push('/dashboard')">
+          ← Voltar
+        </button>
 
-    <div>
-      <h1>Obras</h1>
-      <p>Gerencie as obras cadastradas no sistema.</p>
-    </div>
-  </div>
+        <div>
+          <h1>Obras</h1>
+          <p>Gerencie as obras cadastradas no sistema.</p>
+        </div>
+      </div>
 
-  <button
-    v-if="podeCadastrar"
-    class="btn-principal"
-    @click="abrirCadastro"
-  >
-    + Nova obra
-  </button>
-</header>
+      <button v-if="podeCadastrar" class="btn-principal" @click="abrirCadastro">
+        + Nova obra
+      </button>
+    </header>
 
     <div v-if="mensagem" class="mensagem" :class="tipoMensagem">
       {{ mensagem }}
     </div>
 
     <section class="filtros">
-      <input
-        v-model="busca"
-        type="text"
-        placeholder="Buscar obra ou endereço..."
-      />
+      <input v-model="busca" type="text" placeholder="Buscar obra ou endereço..." />
 
       <select v-model="filtroStatus">
         <option value="">Todos os status</option>
@@ -57,6 +49,7 @@
             <th>Cliente</th>
             <th>Endereço</th>
             <th>Status</th>
+            <th>Valor da obra</th>
             <th v-if="podeEditar">Ações</th>
           </tr>
         </thead>
@@ -71,9 +64,14 @@
                 {{ obra.statusObra }}
               </span>
             </td>
+            <td>{{ formatarValor(obra.valorObra) }}</td>
             <td v-if="podeEditar" class="acoes">
               <button class="btn-editar" @click="editarObra(obra)">
                 Editar
+              </button>
+
+              <button class="btn-pdf" @click="gerarPdf(obra.id)">
+                Gerar PDF
               </button>
 
               <button
@@ -121,11 +119,7 @@
             <label>Vendedor responsável</label>
             <select v-model.number="form.idVendedor" required>
               <option value="" disabled>Selecione um vendedor</option>
-              <option
-                v-for="vendedor in vendedores"
-                :key="vendedor.id"
-                :value="vendedor.id"
-              >
+              <option v-for="vendedor in vendedores" :key="vendedor.id" :value="vendedor.id">
                 {{ vendedor.email }}
               </option>
             </select>
@@ -144,6 +138,16 @@
             v-model="form.endereco"
             type="text"
             placeholder="Endereço completo da obra"
+            required
+          />
+
+          <label>Valor da obra (R$)</label>
+          <input
+            v-model.number="form.valorObra"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Ex.: 15000,00"
             required
           />
 
@@ -195,6 +199,7 @@ export default {
         nomeObra: '',
         statusObra: '',
         endereco: '',
+        valorObra: 0,
         obsGerais: ''
       }
     }
@@ -303,6 +308,7 @@ export default {
         nomeObra: obra.nomeObra,
         statusObra: obra.statusObra,
         endereco: obra.endereco,
+        valorObra: Number(obra.valorObra || 0),
         obsGerais: obra.obsGerais || ''
       }
 
@@ -316,6 +322,7 @@ export default {
         nomeObra: '',
         statusObra: '',
         endereco: '',
+        valorObra: 0,
         obsGerais: ''
       }
     },
@@ -336,6 +343,7 @@ export default {
           nomeObra: this.form.nomeObra,
           statusObra: this.form.statusObra,
           endereco: this.form.endereco,
+          valorObra: Number(this.form.valorObra),
           obsGerais: this.form.obsGerais || null
         }
 
@@ -364,6 +372,34 @@ export default {
       }
     },
 
+    async gerarPdf(id) {
+      try {
+        const resposta = await fetch(`${API_URL}/Obra/${id}/pdf`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        })
+
+        if (!resposta.ok) {
+          throw new Error(await resposta.text() || 'Erro ao gerar PDF.')
+        }
+
+        const arquivo = await resposta.blob()
+        const url = window.URL.createObjectURL(arquivo)
+        const link = document.createElement('a')
+
+        link.href = url
+        link.download = `Obra-${id}.pdf`
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+
+        window.URL.revokeObjectURL(url)
+      } catch (erro) {
+        this.mostrarMensagem(erro.message, 'erro')
+      }
+    },
+
     async excluirObra(id) {
       if (!confirm('Tem certeza que deseja excluir esta obra?')) return
 
@@ -382,6 +418,13 @@ export default {
       } catch (erro) {
         this.mostrarMensagem(erro.message, 'erro')
       }
+    },
+
+    formatarValor(valor) {
+      return Number(valor || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      })
     },
 
     classeStatus(status) {
@@ -511,7 +554,8 @@ td {
 }
 
 .btn-editar,
-.btn-excluir {
+.btn-excluir,
+.btn-pdf {
   border: none;
   padding: 8px 12px;
   border-radius: 6px;
@@ -522,6 +566,11 @@ td {
 .btn-editar {
   background: #e8eff8;
   color: #263b59;
+}
+
+.btn-pdf {
+  background: #e5f6eb;
+  color: #267344;
 }
 
 .btn-excluir {
@@ -643,9 +692,7 @@ td {
     align-items: flex-start;
     flex-direction: column;
   }
-}
 
-@media (max-width: 650px) {
   .pagina-obras {
     padding: 18px;
   }
