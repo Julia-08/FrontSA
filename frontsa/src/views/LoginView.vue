@@ -25,6 +25,7 @@
               type="email"
               v-model="email"
               placeholder="Digite seu e-mail"
+              autocomplete="username"
               required
             />
           </div>
@@ -36,6 +37,7 @@
               type="password"
               v-model="senha"
               placeholder="Digite sua senha"
+              autocomplete="current-password"
               required
             />
           </div>
@@ -142,8 +144,8 @@ async function entrar() {
   width: 100%;
   min-height: 100vh;
   display: flex;
-  background: #ffffff;
-  font-family: 'Montserrat', sans-serif;
+  background: var(--bg-surface);
+  font-family: var(--font-sans);
 }
 
 .image-side {
@@ -207,7 +209,7 @@ async function entrar() {
 
 .logo h1 {
   color: #14283c;
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 700;
   letter-spacing: 0.8px;
   line-height: 1.5;
@@ -215,7 +217,7 @@ async function entrar() {
 
 .logo p {
   color: #7b8794;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 400;
 }
 
@@ -228,7 +230,7 @@ async function entrar() {
   display: block;
   margin-bottom: 9px;
   color: #26384a;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -240,7 +242,7 @@ async function entrar() {
   outline: none;
   color: #26384a;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-base);
   transition: border-color 0.2s;
 }
 
@@ -258,7 +260,7 @@ async function entrar() {
   gap: 9px;
   margin: 22px 0;
   color: #687583;
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 1.5;
 }
 
@@ -268,7 +270,7 @@ async function entrar() {
 
 .error-message {
   color: #c62828;
-  font-size: 12px;
+  font-size: var(--text-sm);
   margin: 0 0 15px;
   line-height: 1.5;
 }
@@ -282,7 +284,7 @@ button {
   border-radius: 5px;
   cursor: pointer;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 600;
   transition: background 0.2s;
 }
@@ -374,7 +376,7 @@ button:disabled {
   }
 
   .logo h1 {
-    font-size: 12px;
+    font-size: var(--text-sm);
     letter-spacing: 0.5px;
   }
 
@@ -383,7 +385,7 @@ button:disabled {
   }
 
   .remember {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
 
   button {
@@ -405,11 +407,11 @@ button:disabled {
   }
 
   .logo h1 {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 
   .field input {
-    font-size: 12px;
+    font-size: var(--text-sm);
   }
 }
 </style>

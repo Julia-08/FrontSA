@@ -447,8 +447,15 @@ export default {
 .pagina-obras {
   padding: 32px;
   color: #263244;
+  font-family: var(--font-sans);
 }
 
+.pagina-obras button,
+.pagina-obras input,
+.pagina-obras select,
+.pagina-obras textarea {
+  font-family: inherit;
+}
 .topo {
   display: flex;
   align-items: center;
@@ -459,7 +466,7 @@ export default {
 
 .topo h1 {
   margin: 0 0 6px;
-  font-size: 28px;
+  font-size: var(--text-xl);
 }
 
 .topo p,
@@ -519,18 +526,18 @@ td {
 th {
   color: #667085;
   background: #f8f9fb;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 td {
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 .status {
   display: inline-block;
   padding: 6px 10px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -619,7 +626,7 @@ td {
 .fechar {
   border: none;
   background: transparent;
-  font-size: 28px;
+  font-size: var(--text-3xl);
   cursor: pointer;
   color: #667085;
 }
@@ -631,7 +638,8 @@ td {
 }
 
 .modal label {
-  font-size: 13px;
+  font-size: var(--text-sm);
+  font-weight: 600;
   font-weight: 600;
   margin-top: 5px;
 }

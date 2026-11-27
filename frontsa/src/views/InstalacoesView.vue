@@ -601,6 +601,14 @@ export default {
   padding: 30px;
   background: #f5f6fa;
   color: #263445;
+  font-family: var(--font-sans);
+}
+
+.pagina-instalacoes button,
+.pagina-instalacoes input,
+.pagina-instalacoes select,
+.pagina-instalacoes textarea {
+  font-family: inherit;
 }
 
 .topo {
@@ -655,7 +663,7 @@ button:disabled {
 
 h1 {
   margin: 0 0 6px;
-  font-size: 26px;
+  font-size: var(--text-xl);
 }
 
 .topo p,
@@ -707,7 +715,8 @@ h1 {
 }
 
 .campo label {
-  font-size: 14px;
+  font-size: var(--text-sm);
+  font-weight: 600;
   font-weight: 600;
 }
 
@@ -771,7 +780,7 @@ h1 {
 }
 
 .icone-obra {
-  font-size: 27px;
+  font-size: var(--text-3xl);
   color: #263b55;
 }
 
@@ -780,7 +789,7 @@ h1 {
   border-radius: 20px;
   background: #edf2f8;
   color: #263b55;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -795,7 +804,7 @@ h1 {
 .informacoes p {
   margin: 9px 0;
   color: #667386;
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 .btn-controle {
@@ -847,17 +856,17 @@ h1 {
 
 .numero-registro {
   color: #7b8492;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .registro-cabecalho h4 {
   margin: 7px 0 0;
-  font-size: 17px;
+  font-size: var(--text-lg);
 }
 
 .data-registro {
   color: #7b8492;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .detalhe-registro {
@@ -866,7 +875,7 @@ h1 {
 
 .detalhe-registro strong,
 .fotos-registro strong {
-  font-size: 13px;
+  font-size: var(--text-base);
   color: #526174;
 }
 

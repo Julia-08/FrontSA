@@ -10,45 +10,43 @@
         </div>
       </div>
 
-      
-<nav>
-  <p class="menu-title">MENU PRINCIPAL</p>
+      <nav>
+        <p class="menu-title">MENU PRINCIPAL</p>
 
-  <router-link to="/dashboard" class="menu-item ativo">
-    <span>▦</span> Dashboard
-  </router-link>
+        <router-link to="/dashboard" class="menu-item ativo">
+          <span>▦</span> Dashboard
+        </router-link>
 
-  <template v-if="usuario.perfil !== 'Montador'">
-    <router-link to="/clientes" class="menu-item">
-      <span>♙</span> Clientes
-    </router-link>
+        <template v-if="usuario.perfil !== 'Montador'">
+          <router-link to="/clientes" class="menu-item">
+            <span>♙</span> Clientes
+          </router-link>
 
-    <router-link to="/obras" class="menu-item">
-      <span>⌂</span> Obras
-    </router-link>
+          <router-link to="/obras" class="menu-item">
+            <span>⌂</span> Obras
+          </router-link>
 
-    <router-link to="/medicoes" class="menu-item">
-      <span>▤</span> Medição de peças
-    </router-link>
-  </template>
+          <router-link to="/medicoes" class="menu-item">
+            <span>▤</span> Medição de peças
+          </router-link>
+        </template>
 
-  <router-link
-    v-if="usuario.perfil === 'ADM' || usuario.perfil === 'Montador'"
-    to="/instalacoes"
-    class="menu-item"
-  >
-    <span>⚒</span> Instalações
-  </router-link>
+        <router-link
+          v-if="usuario.perfil === 'ADM' || usuario.perfil === 'Montador'"
+          to="/instalacoes"
+          class="menu-item"
+        >
+          <span>⚒</span> Instalações
+        </router-link>
 
-  <template v-if="usuario.perfil === 'ADM'">
-    <p class="menu-title">ADMINISTRAÇÃO</p>
+        <template v-if="usuario.perfil === 'ADM'">
+          <p class="menu-title">ADMINISTRAÇÃO</p>
 
-    <router-link to="/usuarios" class="menu-item">
-      <span>♙</span> Usuários
-    </router-link>
-  </template>
-</nav>
-
+          <router-link to="/usuarios" class="menu-item">
+            <span>♙</span> Usuários
+          </router-link>
+        </template>
+      </nav>
 
       <button class="logout" @click="sair">
         <span>↪</span> Sair do sistema
@@ -61,7 +59,7 @@
           ☰
         </button>
 
-        <div>
+        <div class="titulo-topbar">
           <h1>Dashboard</h1>
           <p>Visão geral do sistema</p>
         </div>
@@ -302,7 +300,6 @@ async function carregarDashboard() {
     if (perfil === 'ADM' || perfil === 'Montador') {
       registros.value = resultados[indice] || []
     }
-
   } catch (error) {
     erro.value = error.message || 'Erro ao carregar o Dashboard.'
   } finally {
@@ -332,6 +329,7 @@ function sair() {
 }
 </script>
 
+
 <style scoped>
 * {
   box-sizing: border-box;
@@ -339,20 +337,30 @@ function sair() {
 
 .dashboard {
   display: flex;
+  width: 100%;
   min-height: 100vh;
-  background: #f5f6f8;
-  font-family: Arial, sans-serif;
-  color: #252b36;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-app);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  align-items: stretch;
 }
 
 .sidebar {
-  width: 255px;
+  position: relative;
+  width: 250px;
+  min-width: 250px;
+  height: 100vh;
+  min-height: 100vh;
   background: #172b4d;
   color: white;
   display: flex;
   flex-direction: column;
   padding: 25px 16px;
   flex-shrink: 0;
+  align-self: stretch;
 }
 
 .logo {
@@ -370,22 +378,23 @@ function sair() {
   display: grid;
   place-items: center;
   font-weight: bold;
-  font-size: 17px;
+  font-size: var(--text-lg);
+  flex-shrink: 0;
 }
 
 .logo h2 {
-  font-size: 13px;
+  font-size: var(--text-base);
   margin: 0 0 5px;
 }
 
 .logo span {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: #b9c7dc;
 }
 
 .menu-title {
   color: #8fa4c2;
-  font-size: 10px;
+  font-size: var(--text-xs);
   font-weight: bold;
   letter-spacing: 1px;
   margin: 18px 10px 12px;
@@ -399,12 +408,12 @@ function sair() {
   text-decoration: none;
   padding: 13px 12px;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: var(--text-base);
   margin-bottom: 5px;
 }
 
 .menu-item span {
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 
 .menu-item:hover,
@@ -421,32 +430,35 @@ function sair() {
   color: #cbd5e1;
   text-align: left;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-base);
+  font-family: inherit;
 }
 
 .main-content {
   flex: 1;
   min-width: 0;
+  width: calc(100% - 250px);
 }
 
 .topbar {
-  height: 90px;
+  width: 100%;
+  min-height: 82px;
   background: white;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 35px;
+  padding: 0 38px;
   border-bottom: 1px solid #e9edf2;
 }
 
-.topbar h1 {
-  font-size: 21px;
+.titulo-topbar h1 {
+  font-size: var(--text-xl);
   margin: 0 0 5px;
 }
 
-.topbar p {
+.titulo-topbar p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: #8993a2;
 }
 
@@ -465,12 +477,13 @@ function sair() {
   display: grid;
   place-items: center;
   font-weight: bold;
+  flex-shrink: 0;
 }
 
 .user-info strong,
 .user-info span {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .user-info span {
@@ -479,27 +492,31 @@ function sair() {
 }
 
 .content {
-  padding: 30px 35px;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 32px 38px;
 }
 
 .welcome {
   background: #203d67;
   color: white;
-  padding: 27px;
+  padding: 30px;
   border-radius: 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 120px;
 }
 
 .welcome h2 {
-  font-size: 20px;
+  font-size: var(--text-xl);
   margin: 0 0 9px;
 }
 
 .welcome p {
   color: #d4deed;
-  font-size: 13px;
+  font-size: var(--text-base);
   margin: 0;
 }
 
@@ -509,48 +526,67 @@ function sair() {
 }
 
 .section-heading {
-  margin: 30px 0 17px;
+  margin: 32px 0 18px;
 }
 
 .section-heading h2 {
-  font-size: 16px;
+  font-size: var(--text-lg);
   margin: 0 0 5px;
 }
 
 .section-heading span {
   color: #8993a2;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px;
+  gap: 20px;
+  width: 100%;
 }
 
 .card {
+  min-width: 0;
+  min-height: 105px;
   background: white;
-  padding: 22px 17px;
+  padding: 22px 20px;
   border: 1px solid #edf0f4;
   border-radius: 9px;
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 15px;
 }
 
 .card-icon {
-  width: 43px;
-  height: 43px;
+  width: 46px;
+  height: 46px;
   border-radius: 9px;
   display: grid;
   place-items: center;
-  font-size: 20px;
+  font-size: var(--text-xl);
+  flex-shrink: 0;
 }
 
-.azul { background: #e7efff; color: #3974cf; }
-.verde { background: #e3f6ec; color: #299b62; }
-.roxo { background: #f0eaff; color: #8056c7; }
-.laranja { background: #fff0df; color: #d98a32; }
+.azul {
+  background: #e7efff;
+  color: #3974cf;
+}
+
+.verde {
+  background: #e3f6ec;
+  color: #299b62;
+}
+
+.roxo {
+  background: #f0eaff;
+  color: #8056c7;
+}
+
+.laranja {
+  background: #fff0df;
+  color: #d98a32;
+}
 
 .card span,
 .card strong {
@@ -558,13 +594,13 @@ function sair() {
 }
 
 .card span {
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: #8993a2;
   margin-bottom: 8px;
 }
 
 .card strong {
-  font-size: 22px;
+  font-size: var(--text-2xl);
 }
 
 .aviso-carregamento,
@@ -574,7 +610,7 @@ function sair() {
   background: white;
   border-radius: 9px;
   color: #667386;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .aviso-erro {
@@ -605,17 +641,18 @@ function sair() {
 }
 
 .empty-state h3 {
-  font-size: 14px;
+  font-size: var(--text-base);
   margin: 12px 0 7px;
 }
 
 .empty-state p {
   color: #8993a2;
-  font-size: 12px;
+  font-size: var(--text-sm);
   margin: 0;
 }
 
 .lista-atividades {
+  width: 100%;
   background: white;
   border: 1px solid #edf0f4;
   border-radius: 9px;
@@ -640,7 +677,7 @@ function sair() {
   border-radius: 9px;
   display: grid;
   place-items: center;
-  font-size: 19px;
+  font-size: var(--text-lg);
   flex-shrink: 0;
 }
 
@@ -665,17 +702,17 @@ function sair() {
 }
 
 .atividade-info strong {
-  font-size: 13px;
+  font-size: var(--text-base);
   margin-bottom: 5px;
 }
 
 .atividade-info span {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: #8993a2;
 }
 
 .atividade-data {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: #8993a2;
   white-space: nowrap;
 }
@@ -685,8 +722,12 @@ function sair() {
 }
 
 @media (max-width: 1100px) {
+  .content {
+    padding: 28px 25px;
+  }
+
   .cards {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -697,6 +738,7 @@ function sair() {
     top: 0;
     bottom: 0;
     left: -260px;
+    height: 100vh;
     transition: left 0.25s;
   }
 
@@ -704,13 +746,18 @@ function sair() {
     left: 0;
   }
 
+  .main-content {
+    width: 100%;
+  }
+
   .menu-button {
     display: block;
     border: none;
     background: transparent;
-    font-size: 23px;
+    font-size: var(--text-2xl);
     cursor: pointer;
     margin-right: 12px;
+    font-family: inherit;
   }
 
   .topbar {
@@ -730,14 +777,15 @@ function sair() {
 @media (max-width: 480px) {
   .cards {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .topbar {
-    height: 75px;
+    min-height: 75px;
   }
 
-  .topbar h1 {
-    font-size: 17px;
+  .titulo-topbar h1 {
+    font-size: var(--text-lg);
   }
 
   .user-info strong,
@@ -750,7 +798,7 @@ function sair() {
   }
 
   .welcome h2 {
-    font-size: 17px;
+    font-size: var(--text-lg);
   }
 
   .atividade {

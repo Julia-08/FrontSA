@@ -468,6 +468,14 @@ export default {
 .pagina-medicoes {
   padding: 32px;
   color: #263244;
+  font-family: var(--font-sans);
+}
+
+.pagina-medicoes button,
+.pagina-medicoes input,
+.pagina-medicoes select,
+.pagina-medicoes textarea {
+  font-family: inherit;
 }
 
 .topo {
@@ -480,7 +488,7 @@ export default {
 
 .topo h1 {
   margin: 0 0 6px;
-  font-size: 28px;
+  font-size: var(--text-xl);
 }
 
 .topo p {
@@ -539,7 +547,7 @@ td {
   padding: 15px;
   text-align: left;
   border-bottom: 1px solid #edf0f4;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 th {
@@ -616,7 +624,7 @@ th {
 .fechar {
   border: none;
   background: transparent;
-  font-size: 28px;
+  font-size: var(--text-3xl);
   cursor: pointer;
   color: #667085;
 }
@@ -628,7 +636,8 @@ th {
 }
 
 .modal label {
-  font-size: 13px;
+  font-size: var(--text-sm);
+  font-weight: 600;
   font-weight: 600;
   margin-top: 5px;
 }

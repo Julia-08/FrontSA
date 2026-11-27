@@ -2,15 +2,17 @@
 <template>
   <div class="usuarios-page">
     <header class="topbar">
-      <div>
-        <h1>Gerenciamento de Usuários</h1>
-        <p>Cadastre e gerencie os acessos ao sistema.</p>
-      </div>
+  <div class="titulo-pagina">
+    <button class="btn-voltar" @click="$router.push('/dashboard')">
+      ← Voltar
+    </button>
 
-      <button class="btn-voltar" @click="$router.push('/dashboard')">
-        Voltar ao Dashboard
-      </button>
-    </header>
+    <div>
+      <h1>Gerenciamento de Usuários</h1>
+      <p>Cadastre e gerencie os acessos ao sistema.</p>
+    </div>
+  </div>
+</header>
 
     <main class="content">
       <div class="section-title">
@@ -83,6 +85,7 @@
                 type="email"
                 v-model="form.email"
                 placeholder="Digite o e-mail"
+                autocomplete="off"
                 required
               />
             </div>
@@ -98,6 +101,7 @@
                 v-model="form.senha"
                 :required="!editando"
                 placeholder="Digite a senha"
+                autocomplete="new-password"
               />
             </div>
 
@@ -286,29 +290,47 @@ onMounted(() => {
 
 .usuarios-page {
   min-height: 100vh;
-  background: #f5f6f8;
-  font-family: Arial, sans-serif;
-  color: #252b36;
+  background: var(--bg-app);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
 }
 
 .topbar {
   background: white;
   padding: 25px 35px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #e9edf2;
 }
 
+.titulo-pagina {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.btn-voltar {
+  background: #e8edf3;
+  color: #26384a;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: var(--text-sm);
+  font-weight: bold;
+}
+
+.btn-voltar:hover {
+  background: #dce4ed;
+}
+
 .topbar h1 {
-  font-size: 21px;
+  font-size: var(--text-xl);
   margin: 0 0 7px;
 }
 
 .topbar p,
 .section-title p {
   color: #8993a2;
-  font-size: 12px;
+  font-size: var(--text-sm);
   margin: 0;
 }
 
@@ -324,7 +346,7 @@ onMounted(() => {
 }
 
 .section-title h2 {
-  font-size: 17px;
+  font-size: var(--text-lg);
   margin: 0 0 7px;
 }
 
@@ -333,7 +355,7 @@ button {
   cursor: pointer;
   border-radius: 6px;
   padding: 11px 16px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: bold;
 }
 
@@ -370,18 +392,22 @@ td {
   padding: 16px;
   text-align: left;
   border-bottom: 1px solid #edf0f4;
-  font-size: 12px;
 }
 
 th {
   background: #f9fafc;
   color: #687583;
+  font-size: var(--text-sm);
+}
+
+td {
+  font-size: var(--text-base);
 }
 
 .perfil {
   padding: 6px 10px;
   border-radius: 20px;
-  font-size: 10px;
+  font-size: var(--text-xs);
   font-weight: bold;
   background: #e7efff;
   color: #3974cf;
@@ -420,14 +446,14 @@ th {
 
 .loading {
   color: #687583;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .success,
 .error {
   padding: 12px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   margin-bottom: 15px;
 }
 
@@ -461,7 +487,7 @@ th {
 }
 
 .modal h2 {
-  font-size: 18px;
+  font-size: var(--text-lg);
   margin: 0 0 25px;
 }
 
@@ -472,7 +498,7 @@ th {
 .campo label {
   display: block;
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: bold;
 }
 
@@ -483,7 +509,7 @@ th {
   border: 1px solid #dfe5eb;
   border-radius: 5px;
   outline: none;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .campo input:focus,
@@ -500,7 +526,8 @@ th {
 
 @media (max-width: 600px) {
   .topbar,
-  .section-title {
+  .section-title,
+  .titulo-pagina {
     flex-direction: column;
     align-items: flex-start;
     gap: 15px;
