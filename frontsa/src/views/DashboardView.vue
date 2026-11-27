@@ -10,35 +10,45 @@
         </div>
       </div>
 
-      <nav>
-        <p class="menu-title">MENU PRINCIPAL</p>
+      
+<nav>
+  <p class="menu-title">MENU PRINCIPAL</p>
 
-        <router-link to="/dashboard" class="menu-item ativo">
-          <span>▦</span> Dashboard
-        </router-link>
+  <router-link to="/dashboard" class="menu-item ativo">
+    <span>▦</span> Dashboard
+  </router-link>
 
-        <router-link to="/clientes" class="menu-item">
-          <span>♙</span> Clientes
-        </router-link>
+  <template v-if="usuario.perfil !== 'Montador'">
+    <router-link to="/clientes" class="menu-item">
+      <span>♙</span> Clientes
+    </router-link>
 
-        <router-link to="/obras" class="menu-item">
-          <span>⌂</span> Obras
-        </router-link>
+    <router-link to="/obras" class="menu-item">
+      <span>⌂</span> Obras
+    </router-link>
 
-        <router-link to="/medicoes" class="menu-item">
-          <span>▤</span> Medição de peças
-        </router-link>
+    <router-link to="/medicoes" class="menu-item">
+      <span>▤</span> Medição de peças
+    </router-link>
+  </template>
 
-        <router-link to="/instalacoes" class="menu-item">
-          <span>⚒</span> Instalações
-        </router-link>
+  <router-link
+    v-if="usuario.perfil === 'ADM' || usuario.perfil === 'Montador'"
+    to="/instalacoes"
+    class="menu-item"
+  >
+    <span>⚒</span> Instalações
+  </router-link>
 
-        <p class="menu-title">ADMINISTRAÇÃO</p>
+  <template v-if="usuario.perfil === 'ADM'">
+    <p class="menu-title">ADMINISTRAÇÃO</p>
 
-        <router-link to="/usuarios" class="menu-item">
-          <span>♙</span> Usuários
-        </router-link>
-      </nav>
+    <router-link to="/usuarios" class="menu-item">
+      <span>♙</span> Usuários
+    </router-link>
+  </template>
+</nav>
+
 
       <button class="logout" @click="sair">
         <span>↪</span> Sair do sistema
@@ -57,10 +67,13 @@
         </div>
 
         <div class="user-info">
-          <div class="avatar">U</div>
+          <div class="avatar">
+            {{ usuario.email ? usuario.email.charAt(0).toUpperCase() : 'U' }}
+          </div>
+
           <div>
-            <strong>Usuário</strong>
-            <span>Perfil</span>
+            <strong>{{ usuario.email || 'Usuário' }}</strong>
+            <span>{{ usuario.perfil || 'Perfil não identificado' }}</span>
           </div>
         </div>
       </header>
@@ -79,12 +92,21 @@
           <span>Indicadores do sistema</span>
         </div>
 
+        <div v-if="carregando" class="aviso-carregamento">
+          Carregando informações do sistema...
+        </div>
+
+        <div v-else-if="erro" class="aviso-erro">
+          {{ erro }}
+          <button @click="carregarDashboard">Tentar novamente</button>
+        </div>
+
         <div class="cards">
           <div class="card">
             <div class="card-icon azul">♙</div>
             <div>
               <span>Total de clientes</span>
-              <strong>--</strong>
+              <strong>{{ totalClientes }}</strong>
             </div>
           </div>
 
@@ -92,7 +114,7 @@
             <div class="card-icon verde">⌂</div>
             <div>
               <span>Total de obras</span>
-              <strong>--</strong>
+              <strong>{{ totalObras }}</strong>
             </div>
           </div>
 
@@ -100,7 +122,7 @@
             <div class="card-icon roxo">▤</div>
             <div>
               <span>Instalações</span>
-              <strong>--</strong>
+              <strong>{{ totalInstalacoes }}</strong>
             </div>
           </div>
 
@@ -108,19 +130,41 @@
             <div class="card-icon laranja">◷</div>
             <div>
               <span>Pendências</span>
-              <strong>--</strong>
+              <strong>{{ totalPendencias }}</strong>
             </div>
           </div>
         </div>
 
         <div class="section-heading">
           <h2>Atividades recentes</h2>
+          <span>Últimas movimentações do sistema</span>
         </div>
 
-        <div class="empty-state">
+        <div v-if="atividades.length === 0" class="empty-state">
           <div class="empty-icon">▤</div>
           <h3>Nenhuma atividade encontrada</h3>
           <p>As informações cadastradas aparecerão aqui.</p>
+        </div>
+
+        <div v-else class="lista-atividades">
+          <div
+            v-for="(atividade, index) in atividades"
+            :key="index"
+            class="atividade"
+          >
+            <div class="atividade-icon" :class="atividade.classe">
+              {{ atividade.icone }}
+            </div>
+
+            <div class="atividade-info">
+              <strong>{{ atividade.titulo }}</strong>
+              <span>{{ atividade.descricao }}</span>
+            </div>
+
+            <span class="atividade-data">
+              {{ formatarData(atividade.data) }}
+            </span>
+          </div>
         </div>
       </section>
     </main>
@@ -128,13 +172,162 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import API_URL from '@/services/api'
 
 const menuAberto = ref(false)
+const carregando = ref(false)
+const erro = ref('')
+
+const usuarioSalvo = localStorage.getItem('usuario')
+
+const usuario = ref(
+  usuarioSalvo ? JSON.parse(usuarioSalvo) : {}
+)
+
+const clientes = ref([])
+const obras = ref([])
+const instalacoes = ref([])
+const registros = ref([])
+
+const totalClientes = computed(() => {
+  return usuario.value.perfil === 'Montador'
+    ? '--'
+    : clientes.value.length
+})
+
+const totalObras = computed(() => obras.value.length)
+
+const totalInstalacoes = computed(() => instalacoes.value.length)
+
+const totalPendencias = computed(() => {
+  return registros.value.filter(registro => {
+    const problema = (registro.tipoProblema || '')
+      .trim()
+      .toLowerCase()
+
+    return problema !== '' && problema !== 'nenhum problema'
+  }).length
+})
+
+const atividades = computed(() => {
+  const lista = []
+
+  instalacoes.value.forEach(instalacao => {
+    lista.push({
+      titulo: 'Instalação cadastrada',
+      descricao: `Obra: ${nomeObra(instalacao.idObra)}`,
+      data: instalacao.dataInicio,
+      icone: '⌂',
+      classe: 'atividade-verde'
+    })
+  })
+
+  registros.value.forEach(registro => {
+    const instalacao = instalacoes.value.find(
+      item => item.id === registro.idInstalacao
+    )
+
+    const nome = instalacao
+      ? nomeObra(instalacao.idObra)
+      : `Instalação #${registro.idInstalacao}`
+
+    lista.push({
+      titulo: 'Novo registro de instalação',
+      descricao: `${nome} - ${registro.tipoProblema || 'Registro realizado'}`,
+      data: registro.dataRegistro,
+      icone: '▤',
+      classe: 'atividade-roxa'
+    })
+  })
+
+  return lista
+    .filter(item => item.data)
+    .sort((a, b) => new Date(b.data) - new Date(a.data))
+    .slice(0, 8)
+})
+
+onMounted(() => {
+  carregarDashboard()
+})
+
+async function buscarDados(url) {
+  const token = localStorage.getItem('token')
+
+  const resposta = await fetch(`${API_URL}${url}`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  })
+
+  if (!resposta.ok) {
+    throw new Error(`Não foi possível carregar ${url}.`)
+  }
+
+  return await resposta.json()
+}
+
+async function carregarDashboard() {
+  carregando.value = true
+  erro.value = ''
+
+  const perfil = usuario.value.perfil
+
+  try {
+    const tarefas = [
+      buscarDados('/Obra'),
+      buscarDados('/Instalacoes')
+    ]
+
+    if (perfil === 'ADM' || perfil === 'Vendedor') {
+      tarefas.push(buscarDados('/Cliente'))
+    }
+
+    if (perfil === 'ADM' || perfil === 'Montador') {
+      tarefas.push(buscarDados('/RegistroInstalacao'))
+    }
+
+    const resultados = await Promise.all(tarefas)
+
+    obras.value = resultados[0] || []
+    instalacoes.value = resultados[1] || []
+
+    let indice = 2
+
+    if (perfil === 'ADM' || perfil === 'Vendedor') {
+      clientes.value = resultados[indice] || []
+      indice++
+    }
+
+    if (perfil === 'ADM' || perfil === 'Montador') {
+      registros.value = resultados[indice] || []
+    }
+
+  } catch (error) {
+    erro.value = error.message || 'Erro ao carregar o Dashboard.'
+  } finally {
+    carregando.value = false
+  }
+}
+
+function nomeObra(id) {
+  const obra = obras.value.find(item => item.id === id)
+
+  return obra ? obra.nomeObra : `Obra #${id}`
+}
+
+function formatarData(data) {
+  if (!data) return 'Data não informada'
+
+  return new Date(data).toLocaleDateString('pt-BR', {
+    timeZone: 'UTC'
+  })
+}
 
 function sair() {
   localStorage.removeItem('token')
   localStorage.removeItem('usuario')
+
   window.location.href = '/'
 }
 </script>
@@ -374,6 +567,30 @@ function sair() {
   font-size: 22px;
 }
 
+.aviso-carregamento,
+.aviso-erro {
+  padding: 15px;
+  margin-bottom: 15px;
+  background: white;
+  border-radius: 9px;
+  color: #667386;
+  font-size: 13px;
+}
+
+.aviso-erro {
+  color: #c0392b;
+}
+
+.aviso-erro button {
+  margin-left: 12px;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #203d67;
+  color: white;
+  cursor: pointer;
+}
+
 .empty-state {
   background: white;
   border: 1px solid #edf0f4;
@@ -396,6 +613,71 @@ function sair() {
   color: #8993a2;
   font-size: 12px;
   margin: 0;
+}
+
+.lista-atividades {
+  background: white;
+  border: 1px solid #edf0f4;
+  border-radius: 9px;
+  padding: 10px 20px;
+}
+
+.atividade {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px 5px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.atividade:last-child {
+  border-bottom: none;
+}
+
+.atividade-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.atividade-verde {
+  background: #e3f6ec;
+  color: #299b62;
+}
+
+.atividade-roxa {
+  background: #f0eaff;
+  color: #8056c7;
+}
+
+.atividade-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.atividade-info strong,
+.atividade-info span {
+  display: block;
+}
+
+.atividade-info strong {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.atividade-info span {
+  font-size: 12px;
+  color: #8993a2;
+}
+
+.atividade-data {
+  font-size: 11px;
+  color: #8993a2;
+  white-space: nowrap;
 }
 
 .menu-button {
@@ -469,6 +751,14 @@ function sair() {
 
   .welcome h2 {
     font-size: 17px;
+  }
+
+  .atividade {
+    flex-wrap: wrap;
+  }
+
+  .atividade-data {
+    margin-left: 55px;
   }
 }
 </style>
